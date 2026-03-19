@@ -1,10 +1,5 @@
 class Rack::Attack
-  # Use Redis store if available, fallback to memory
-  begin
-    cache.store = ActiveSupport::Cache::RedisCacheStore.new(url: ENV.fetch("REDIS_URL", "redis://localhost:6379/0"))
-  rescue => e
-    Rails.logger.warn "Rack::Attack: falling back to memory store (#{e.message})"
-  end
+  cache.store = ActiveSupport::Cache::MemoryStore.new
 
   # 60 requests/min per IP (general)
   throttle("ip/general", limit: ENV.fetch("RATE_LIMIT_IP_PER_MIN", 60).to_i, period: 1.minute) do |req|

@@ -1,0 +1,59 @@
+default: &default
+  dispatchers:
+    - polling_interval: 1
+      batch_size: 500
+
+  workers:
+    - queues: "critical"
+      threads: 10
+      polling_interval: 0.1
+
+    - queues: "default"
+      threads: 5
+      polling_interval: 0.5
+
+    - queues: "deck_generation"
+      threads: 2
+      polling_interval: 0.5
+
+    - queues: "ingest,embed"
+      threads: 3
+      polling_interval: 1
+
+    - queues: "metrics"
+      threads: 1
+      polling_interval: 5
+
+development:
+  <<: *default
+
+test:
+  <<: *default
+  workers:
+    - queues: "*"
+      threads: 1
+
+production:
+  <<: *default
+  workers:
+    - queues: "critical"
+      threads: 10
+      processes: <%= ENV.fetch("JOB_CONCURRENCY", 1) %>
+      polling_interval: 0.1
+
+    - queues: "default"
+      threads: 5
+      processes: <%= ENV.fetch("JOB_CONCURRENCY", 1) %>
+      polling_interval: 0.5
+
+    - queues: "deck_generation"
+      threads: 2
+      polling_interval: 0.5
+
+    - queues: "ingest,embed"
+      threads: 3
+      polling_interval: 1
+
+    - queues: "metrics"
+      threads: 1
+      polling_interval: 5

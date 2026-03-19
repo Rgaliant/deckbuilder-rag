@@ -1,0 +1,16 @@
+production:
+  clear_solid_queue_finished_jobs:
+    command: "SolidQueue::Job.clear_finished_in_batches(sleep_between_batches: 0.3)"
+    schedule: every hour at minute 12
+
+  reindex_embeddings:
+    class: ReindexEmbeddingsJob
+    queue: embed
+    schedule: "0 2 * * 0"
+    description: "Reindex stale card embeddings (Sundays at 2am)"
+
+  metrics_flush:
+    class: MetricsFlushJob
+    queue: metrics
+    schedule: "*/5 * * * *"
+    description: "Flush aggregated metrics to DB (every 5 minutes)"

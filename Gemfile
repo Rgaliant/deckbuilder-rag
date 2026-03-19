@@ -2,19 +2,14 @@ source "https://rubygems.org"
 
 ruby "3.3.0"
 
-gem "rails", "~> 7.2.3"
+gem "rails", "~> 8.0.0"
 gem "pg", "~> 1.1"
 gem "puma", ">= 5.0"
 gem "tzinfo-data", platforms: %i[ windows jruby ]
 gem "bootsnap", require: false
 
-# Redis
-gem "redis", "~> 5.0"
-gem "connection_pool", "~> 2.4"
-
 # Background jobs
-gem "sidekiq", "~> 7.2"
-gem "sidekiq-cron", "~> 1.12"
+gem "solid_queue"
 
 # HTTP client
 gem "faraday", "~> 2.9"
@@ -46,7 +41,7 @@ group :development, :test do
   gem "debug", platforms: %i[ mri windows ], require: "debug/prelude"
   gem "brakeman", require: false
   gem "rubocop-rails-omakase", require: false
-  gem "rspec-rails", "~> 6.1"
+  gem "rspec-rails", "~> 8.0"
   gem "factory_bot_rails", "~> 6.4"
   gem "faker", "~> 3.2"
   gem "vcr", "~> 6.2"
