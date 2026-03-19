@@ -18,7 +18,7 @@ test:
 production:
   adapter: postgresql
   encoding: unicode
-  pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+  pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 20 } %>
   database: <%= ENV.fetch("PGDATABASE", "deckbuilder_production") %>
   username: <%= ENV.fetch("PGUSER", "deckbuilder") %>
   password: <%= ENV.fetch("PGPASSWORD", "") %>
