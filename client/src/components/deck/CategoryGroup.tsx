@@ -39,6 +39,7 @@ export function CategoryGroup({ category, cardNames, allCards, onSelectCard }: P
   const cards = cardNames.map((name) => cardMap.get(name) ?? {
     id: name, scryfall_id: name, name, mana_cost: null,
     type_line: "", color_identity: [], rarity: "common", image_url: null,
+    price_usd: null, scryfall_uri: null,
   } as CardMinimal);
 
   if (cards.length === 0) return null;
