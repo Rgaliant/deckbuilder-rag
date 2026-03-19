@@ -1,0 +1,17 @@
+#!/bin/bash
+set -e
+
+# Cloud Run requires every container to bind to $PORT.
+# Solid Queue (bin/jobs) never opens an HTTP socket, so we run a minimal
+# TCP health server in a background thread to satisfy the health check.
+ruby -rsocket -e "
+  s = TCPServer.new('0.0.0.0', ENV.fetch('PORT', '8080').to_i)
+  loop do
+    Thread.new(s.accept) do |c|
+      c.print \"HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\nOK\"
+      c.close
+    end
+  end
+" &
+
+exec bin/jobs

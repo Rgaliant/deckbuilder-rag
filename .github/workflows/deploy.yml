@@ -86,11 +86,12 @@ jobs:
             --set-secrets PGUSER=PGUSER:latest \
             --set-secrets PGPASSWORD=PGPASSWORD:latest \
             --set-secrets RAILS_MASTER_KEY=RAILS_MASTER_KEY:latest \
-            --command bin/jobs \
+            --command bin/worker \
             --min-instances 1 \
             --max-instances 1 \
             --memory 1Gi \
             --cpu 1 \
             --timeout 3600 \
             --no-allow-unauthenticated \
+            --no-cpu-throttling \
             --quiet
