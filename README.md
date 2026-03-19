@@ -2,6 +2,9 @@
 
 A production-quality AI application that builds Magic: The Gathering Commander decks through natural language conversation. You describe a commander and a playstyle; the system retrieves semantically relevant cards from a local vector store, passes them as grounded context to Claude, and returns a validated, explained 99-card deck.
 
+**Live demo:** https://tribal-radar-490716-k5-6707e.web.app
+**API:** https://deckbuilder-api-cg7zrdefla-uc.a.run.app
+
 This project is a portfolio demonstration of **LLM orchestration patterns in a real Rails API** — not a toy chat wrapper, but a system that handles retrieval, prompt chaining, token budgeting, async pipelines, resilience, and observability. Every decision maps directly to patterns used in production AI products.
 
 ---
