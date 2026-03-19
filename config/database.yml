@@ -1,0 +1,20 @@
+default: &default
+  adapter: postgresql
+  encoding: unicode
+  pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+  host: <%= ENV.fetch("PGHOST") { "localhost" } %>
+  port: <%= ENV.fetch("PGPORT") { 5432 } %>
+  username: <%= ENV.fetch("POSTGRES_USER") { ENV["USER"] } %>
+  password: <%= ENV.fetch("POSTGRES_PASSWORD") { nil } %>
+
+development:
+  <<: *default
+  database: <%= ENV.fetch("POSTGRES_DB") { "deckbuilder_rag_development" } %>
+
+test:
+  <<: *default
+  database: deckbuilder_rag_test
+
+production:
+  <<: *default
+  url: <%= ENV["DATABASE_URL"] %>

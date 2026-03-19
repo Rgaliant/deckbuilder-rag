@@ -1,0 +1,208 @@
+---
+openapi: "3.0.1"
+info:
+  title: "MTG Commander Deck Builder API"
+  version: "v1"
+  description: "RAG-based chatbot for building Magic: The Gathering Commander decks"
+servers:
+  - url: "http://localhost:3000"
+    description: "Development"
+paths:
+  /api/v1/chat_sessions:
+    post:
+      summary: "Create a new chat session"
+      tags:
+        - "Chat"
+      responses:
+        "201":
+          description: "Session created"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                  status:
+                    type: string
+  /api/v1/chat_sessions/{id}/messages:
+    post:
+      summary: "Send a message and get deck building advice"
+      tags:
+        - "Chat"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                message:
+                  type: string
+                  example: "Build me a bracket 2 Aesi landfall deck"
+      responses:
+        "201":
+          description: "Response with deck suggestion"
+        "429":
+          description: "Rate limited"
+    get:
+      summary: "Get all messages in a session"
+      tags:
+        - "Chat"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: "List of messages"
+  /api/v1/decks/generate:
+    post:
+      summary: "Asynchronously generate a deck"
+      tags:
+        - "Decks"
+      parameters:
+        - name: X-Idempotency-Key
+          in: header
+          required: false
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                commander:
+                  type: string
+                  example: "Aesi, Tyrant of Gyre Strait"
+                bracket:
+                  type: integer
+                  minimum: 1
+                  maximum: 4
+                play_styles:
+                  type: array
+                  items:
+                    type: string
+      responses:
+        "202":
+          description: "Accepted, poll for status"
+        "503":
+          description: "Queue at capacity"
+  /api/v1/generation_requests/{key}:
+    get:
+      summary: "Poll the status of an async deck generation"
+      tags:
+        - "Decks"
+      parameters:
+        - name: key
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: "Completed"
+        "202":
+          description: "Still processing"
+  /api/v1/decks/{id}:
+    get:
+      summary: "Get a deck by ID"
+      tags:
+        - "Decks"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: "Deck details"
+    patch:
+      summary: "Update a deck"
+      tags:
+        - "Decks"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                strategy_notes:
+                  type: string
+                bracket:
+                  type: integer
+      responses:
+        "200":
+          description: "Updated deck"
+  /api/v1/cards/search:
+    get:
+      summary: "Search cards"
+      tags:
+        - "Cards"
+      parameters:
+        - name: q
+          in: query
+          schema:
+            type: string
+        - name: colors
+          in: query
+          description: "Comma-separated color codes (W,U,B,R,G)"
+          schema:
+            type: string
+        - name: type
+          in: query
+          schema:
+            type: string
+        - name: cmc_max
+          in: query
+          schema:
+            type: number
+      responses:
+        "200":
+          description: "List of matching cards"
+  /api/v1/health:
+    get:
+      summary: "Basic health check"
+      tags:
+        - "Observability"
+      responses:
+        "200":
+          description: "OK"
+  /api/v1/health/deep:
+    get:
+      summary: "Deep health check with queue and circuit breaker status"
+      tags:
+        - "Observability"
+      responses:
+        "200":
+          description: "All systems healthy"
+        "207":
+          description: "Some systems degraded"
+  /api/v1/metrics/summary:
+    get:
+      summary: "Get aggregated metrics"
+      tags:
+        - "Observability"
+      responses:
+        "200":
+          description: "Metrics summary"
