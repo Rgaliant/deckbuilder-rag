@@ -1,0 +1,92 @@
+name: Deploy to GCP Cloud Run
+
+on:
+  push:
+    branches: [main]
+
+env:
+  REGION: ${{ secrets.GCP_REGION }}
+  IMAGE: ${{ secrets.GCP_REGION }}-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/deckbuilder/app
+
+jobs:
+  deploy:
+    name: Build and Deploy
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      id-token: write  # Required for Workload Identity Federation
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Authenticate to GCP
+        id: auth
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ secrets.GCP_SERVICE_ACCOUNT }}
+
+      - name: Set up Cloud SDK
+        uses: google-github-actions/setup-gcloud@v2
+
+      - name: Configure Docker for Artifact Registry
+        run: gcloud auth configure-docker ${{ env.REGION }}-docker.pkg.dev --quiet
+
+      # Build once, tag with both the commit SHA (immutable) and latest
+      - name: Build and push Docker image
+        run: |
+          docker build \
+            --tag ${{ env.IMAGE }}:${{ github.sha }} \
+            --tag ${{ env.IMAGE }}:latest \
+            .
+          docker push ${{ env.IMAGE }}:${{ github.sha }}
+          docker push ${{ env.IMAGE }}:latest
+
+      # Deploy the API service.
+      # - Migrations run automatically via bin/docker-entrypoint (db:prepare)
+      # - Scales to 0 when idle to minimise cost
+      # - DATABASE_URL should use the Cloud SQL Unix socket format:
+      #   postgres://user:pass@/dbname?host=/cloudsql/PROJECT:REGION:INSTANCE
+      - name: Deploy API
+        run: |
+          gcloud run deploy deckbuilder-api \
+            --image ${{ env.IMAGE }}:${{ github.sha }} \
+            --region ${{ env.REGION }} \
+            --platform managed \
+            --add-cloudsql-instances ${{ secrets.GCP_CLOUD_SQL_CONNECTION }} \
+            --set-secrets DATABASE_URL=DATABASE_URL:latest \
+            --set-secrets RAILS_MASTER_KEY=RAILS_MASTER_KEY:latest \
+            --set-secrets ANTHROPIC_API_KEY=ANTHROPIC_API_KEY:latest \
+            --min-instances 0 \
+            --max-instances 10 \
+            --memory 1Gi \
+            --cpu 1 \
+            --port 3000 \
+            --timeout 60 \
+            --allow-unauthenticated \
+            --quiet
+
+      # Deploy the Solid Queue worker service.
+      # - Overrides CMD to run bin/jobs instead of the Rails server
+      # - min-instances=1 keeps it alive to poll for queued jobs
+      # - Not publicly accessible (no-allow-unauthenticated)
+      - name: Deploy Worker
+        run: |
+          gcloud run deploy deckbuilder-worker \
+            --image ${{ env.IMAGE }}:${{ github.sha }} \
+            --region ${{ env.REGION }} \
+            --platform managed \
+            --add-cloudsql-instances ${{ secrets.GCP_CLOUD_SQL_CONNECTION }} \
+            --set-secrets DATABASE_URL=DATABASE_URL:latest \
+            --set-secrets RAILS_MASTER_KEY=RAILS_MASTER_KEY:latest \
+            --set-secrets ANTHROPIC_API_KEY=ANTHROPIC_API_KEY:latest \
+            --command bin/jobs \
+            --min-instances 1 \
+            --max-instances 1 \
+            --memory 1Gi \
+            --cpu 1 \
+            --timeout 3600 \
+            --no-allow-unauthenticated \
+            --quiet

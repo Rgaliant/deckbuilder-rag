@@ -12,15 +12,17 @@ FROM docker.io/library/ruby:$RUBY_VERSION-slim AS base
 WORKDIR /rails
 
 # Install base packages
+# libgomp1 — OpenMP required by onnxruntime (used by the informers ML gem)
 RUN apt-get update -qq && \
-    apt-get install --no-install-recommends -y curl libjemalloc2 libvips postgresql-client && \
+    apt-get install --no-install-recommends -y curl libjemalloc2 libvips postgresql-client libgomp1 && \
     rm -rf /var/lib/apt/lists /var/cache/apt/archives
 
 # Set production environment
 ENV RAILS_ENV="production" \
     BUNDLE_DEPLOYMENT="1" \
     BUNDLE_PATH="/usr/local/bundle" \
-    BUNDLE_WITHOUT="development"
+    BUNDLE_WITHOUT="development" \
+    HF_HOME="/rails/models"
 
 # Throw-away build stage to reduce size of final image
 FROM base AS build
@@ -41,6 +43,12 @@ COPY . .
 
 # Precompile bootsnap code for faster boot times
 RUN bundle exec bootsnap precompile app/ lib/
+
+# Pre-download the sentence transformer model (Xenova/all-MiniLM-L6-v2) into
+# the image so there is no HuggingFace network call on cold start.
+# HF_HOME is inherited from the base stage — model lands in /rails/models.
+RUN bundle exec ruby -e \
+  "require 'informers'; Informers.pipeline('feature-extraction', 'Xenova/all-MiniLM-L6-v2')"
 
 
 
