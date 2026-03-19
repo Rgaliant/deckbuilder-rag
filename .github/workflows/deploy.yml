@@ -57,7 +57,9 @@ jobs:
             --platform managed \
             --service-account ${{ secrets.GCP_SERVICE_ACCOUNT }} \
             --add-cloudsql-instances ${{ secrets.GCP_CLOUD_SQL_CONNECTION }} \
-            --set-secrets DATABASE_URL=DATABASE_URL:latest \
+            --set-secrets PGHOST=PGHOST:latest \
+            --set-secrets PGUSER=PGUSER:latest \
+            --set-secrets PGPASSWORD=PGPASSWORD:latest \
             --set-secrets RAILS_MASTER_KEY=RAILS_MASTER_KEY:latest \
             --min-instances 0 \
             --max-instances 10 \
@@ -80,7 +82,9 @@ jobs:
             --platform managed \
             --service-account ${{ secrets.GCP_SERVICE_ACCOUNT }} \
             --add-cloudsql-instances ${{ secrets.GCP_CLOUD_SQL_CONNECTION }} \
-            --set-secrets DATABASE_URL=DATABASE_URL:latest \
+            --set-secrets PGHOST=PGHOST:latest \
+            --set-secrets PGUSER=PGUSER:latest \
+            --set-secrets PGPASSWORD=PGPASSWORD:latest \
             --set-secrets RAILS_MASTER_KEY=RAILS_MASTER_KEY:latest \
             --command bin/jobs \
             --min-instances 1 \

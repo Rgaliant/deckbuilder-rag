@@ -16,5 +16,10 @@ test:
   database: deckbuilder_rag_test
 
 production:
-  <<: *default
-  url: <%= ENV["DATABASE_URL"] %>
+  adapter: postgresql
+  encoding: unicode
+  pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+  database: <%= ENV.fetch("PGDATABASE", "deckbuilder_production") %>
+  username: <%= ENV.fetch("PGUSER", "deckbuilder") %>
+  password: <%= ENV.fetch("PGPASSWORD", "") %>
+  host: <%= ENV.fetch("PGHOST", "") %>
