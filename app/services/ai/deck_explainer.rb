@@ -14,6 +14,10 @@ module Ai
       end.join("\n")
 
       prompt = <<~PROMPT
+        #{Ai::PromptContext.commander_rules}
+
+        #{Ai::PromptContext.query_optimization}
+
         Explain this Commander deck in an engaging way for the player.
 
         Commander: #{built_deck.commander&.name || "Unknown"}

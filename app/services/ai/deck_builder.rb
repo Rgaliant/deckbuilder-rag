@@ -35,6 +35,10 @@ module Ai
 
     def build_system_prompt(intent, card_list)
       <<~PROMPT
+        #{Ai::PromptContext.commander_rules}
+
+        #{Ai::PromptContext.hallucination_guard}
+
         You are an expert Magic: The Gathering Commander deck builder.
 
         Commander: #{intent.commander || "to be determined"}
@@ -44,17 +48,10 @@ module Ai
         AVAILABLE CARDS (select ONLY from this numbered list by their [ID]):
         #{card_list}
 
-        IMPORTANT RULES:
-        - Select exactly 99 cards (commander is card 1 if present in list, otherwise note it)
-        - Only reference cards by their [ID] numbers from the list above
-        - Include: ~38 lands, ~10 ramp, ~10 card draw, ~10 removal/interaction, rest are synergy/threats
-        - Ensure color identity compliance
-        - Respond with valid JSON only
-
         JSON Schema:
         {
           "commander_id": number,
-          "selected_ids": [number, ...],  // 99 non-commander cards
+          "selected_ids": [number, ...],
           "categories": { "land": [ids], "ramp": [ids], "card_draw": [ids], "removal": [ids], "interaction": [ids], "threat": [ids], "utility": [ids] }
         }
       PROMPT

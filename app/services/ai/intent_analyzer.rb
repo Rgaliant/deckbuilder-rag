@@ -9,26 +9,6 @@ module Ai
       :raw_message
     )
 
-    SYSTEM_PROMPT = <<~PROMPT
-      You are an expert Magic: The Gathering Commander format analyst.
-      Extract structured intent from user messages about building Commander decks.
-
-      Respond with valid JSON only (no markdown). Schema:
-      {
-        "commander": "Card name or null",
-        "bracket": 1-4 or null,
-        "play_styles": ["landfall", "tokens", "combo", "aggro", "control", "stax", "reanimator", "spellslinger", etc.],
-        "constraints": {
-          "budget_usd": number or null,
-          "exclude_cards": ["card name", ...],
-          "include_cards": ["card name", ...],
-          "color_identity": ["W","U","B","R","G"] or null
-        }
-      }
-
-      Bracket meanings: 1=Precon/Exhibition, 2=Casual/Core, 3=Upgraded/Focused, 4=CEDH/Optimized
-    PROMPT
-
     def initialize(claude_client, token_budget)
       @claude = claude_client
       @budget = token_budget
@@ -39,7 +19,7 @@ module Ai
 
       response = @claude.messages(
         messages: messages,
-        system: SYSTEM_PROMPT,
+        system: system_prompt,
         **@budget.budget_for(:intent_analyzer)
       )
 
@@ -48,6 +28,28 @@ module Ai
     end
 
     private
+
+    def system_prompt
+      <<~PROMPT
+        #{Ai::PromptContext.query_optimization}
+
+        You are an expert Magic: The Gathering Commander format analyst.
+        Extract structured intent from user messages about building Commander decks.
+
+        Respond with valid JSON only (no markdown). Schema:
+        {
+          "commander": "Card name or null",
+          "bracket": 1-4 or null,
+          "play_styles": ["landfall", "tokens", "combo", "aggro", "control", "stax", "reanimator", "spellslinger", etc.],
+          "constraints": {
+            "budget_usd": number or null,
+            "exclude_cards": ["card name", ...],
+            "include_cards": ["card name", ...],
+            "color_identity": ["W","U","B","R","G"] or null
+          }
+        }
+      PROMPT
+    end
 
     def parse_intent(response, raw_message)
       text = response.dig("content", 0, "text") || "{}"
