@@ -1,6 +1,6 @@
 module Embedding
   class SentenceTransformer
-    MODEL_NAME = "sentence-transformers/all-MiniLM-L6-v2"
+    MODEL_NAME = "Xenova/all-MiniLM-L6-v2"
 
     def self.instance
       @instance ||= new

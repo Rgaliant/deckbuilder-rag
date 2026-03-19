@@ -1,5 +1,6 @@
 module Ai
   class IntentAnalyzer
+    include JsonExtractor
     ParsedIntent = Data.define(
       :commander,
       :bracket,
@@ -50,7 +51,8 @@ module Ai
 
     def parse_intent(response, raw_message)
       text = response.dig("content", 0, "text") || "{}"
-      data = JSON.parse(text)
+      parsed = extract_json(text)
+      data = parsed.is_a?(Hash) ? parsed : {}
 
       ParsedIntent.new(
         commander: data["commander"],

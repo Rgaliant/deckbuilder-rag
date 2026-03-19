@@ -7,7 +7,10 @@ module Ai
     RateLimitError = Class.new(StandardError)
     ApiError = Class.new(StandardError)
 
-    def initialize
+    def initialize(api_key: nil)
+      @api_key = api_key || ENV["ANTHROPIC_API_KEY"]
+      raise ApiError, "No Anthropic API key provided" if @api_key.blank?
+
       @conn = Faraday.new(url: ANTHROPIC_API_URL) do |f|
         f.request :retry,
           max: 3,
@@ -32,7 +35,7 @@ module Ai
         body.merge!(opts)
 
         response = @conn.post("/v1/messages") do |req|
-          req.headers["x-api-key"] = ENV.fetch("ANTHROPIC_API_KEY")
+          req.headers["x-api-key"] = @api_key
           req.headers["anthropic-version"] = API_VERSION
           req.headers["content-type"] = "application/json"
           req.body = body.to_json

@@ -1,5 +1,6 @@
 module Ai
   class DeckExplainer
+    include JsonExtractor
     def initialize(claude_client, token_budget)
       @claude = claude_client
       @budget = token_budget
@@ -47,7 +48,8 @@ module Ai
       @budget.track!(response)
 
       text = response.dig("content", 0, "text") || "{}"
-      JSON.parse(text)
+      parsed = extract_json(text)
+      parsed.is_a?(Hash) ? parsed : default_explanation
     rescue => e
       Rails.logger.error "DeckExplainer error: #{e.message}"
       default_explanation

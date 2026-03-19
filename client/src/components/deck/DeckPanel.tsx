@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { CommanderCard } from "./CommanderCard";
 import { CategoryGroup } from "./CategoryGroup";
-import type { DeckResponse } from "../../types/api";
+import { ManaCost } from "../common/ManaCost";
+import type { DeckResponse, CardMinimal } from "../../types/api";
 import { cn } from "../../utils/cn";
 
 const CATEGORY_ORDER = [
@@ -17,6 +18,7 @@ type Tab = "cards" | "strategy" | "mulligan";
 
 export function DeckPanel({ deck }: Props) {
   const [activeTab, setActiveTab] = useState<Tab>("cards");
+  const [selectedCard, setSelectedCard] = useState<CardMinimal | null>(null);
 
   if (!deck) {
     return (
@@ -49,8 +51,40 @@ export function DeckPanel({ deck }: Props) {
         </div>
       </div>
 
-      {/* Commander */}
-      {deck.commander && <CommanderCard card={deck.commander} />}
+      {/* Card preview — shows selected card or falls back to commander */}
+      {selectedCard ? (
+        <div className="relative flex gap-3 p-3 bg-[#0a1628] border-b border-[#0f3460]">
+          <button
+            onClick={() => setSelectedCard(null)}
+            className="absolute top-2 right-2 text-[#8892a4] hover:text-[#e0e0e0] text-xs leading-none"
+            title="Back to commander"
+          >
+            ✕
+          </button>
+          {selectedCard.image_url && (
+            <img
+              src={selectedCard.image_url}
+              alt={selectedCard.name}
+              className="w-24 rounded-lg shadow-lg flex-shrink-0"
+            />
+          )}
+          <div className="flex flex-col justify-center gap-1 min-w-0">
+            <p className="text-[#e0e0e0] font-semibold text-sm leading-tight">{selectedCard.name}</p>
+            <p className="text-[#8892a4] text-xs">{selectedCard.type_line}</p>
+            <ManaCost cost={selectedCard.mana_cost} />
+            <span className={cn(
+              "text-[10px] capitalize",
+              selectedCard.rarity === "mythic" ? "text-orange-400" :
+              selectedCard.rarity === "rare" ? "text-yellow-400" :
+              selectedCard.rarity === "uncommon" ? "text-gray-300" : "text-gray-400"
+            )}>
+              {selectedCard.rarity}
+            </span>
+          </div>
+        </div>
+      ) : (
+        deck.commander && <CommanderCard card={deck.commander} />
+      )}
 
       {/* Tabs */}
       <div className="flex border-b border-[#0f3460]">
@@ -80,6 +114,7 @@ export function DeckPanel({ deck }: Props) {
                 category={category}
                 cardNames={cardNames}
                 allCards={deck.cards}
+                onSelectCard={setSelectedCard}
               />
             ))}
           </div>

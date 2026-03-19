@@ -24,7 +24,7 @@ module Scryfall
 
       CIRCUIT_SCRYFALL.run do
         response = @conn.get(download_url)
-        File.write(dest_path, response.body)
+        File.binwrite(dest_path, response.body)
       end
 
       dest_path

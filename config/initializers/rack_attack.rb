@@ -26,7 +26,8 @@ class Rack::Attack
   end
 
   # Custom response for throttled requests
-  self.throttled_responder = lambda do |env|
+  self.throttled_responder = lambda do |req|
+    env = req.respond_to?(:env) ? req.env : req
     retry_after = (env["rack.attack.match_data"] || {})[:period]
     [
       429,

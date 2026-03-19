@@ -1,5 +1,6 @@
 module Ai
   class DeckBuilder
+    include JsonExtractor
     BuiltDeck = Data.define(:commander, :card_ids, :card_names, :categories, :hallucination_count)
 
     def initialize(claude_client, token_budget)
@@ -26,6 +27,7 @@ module Ai
       @budget.track!(response)
 
       text = response.dig("content", 0, "text") || "{}"
+      Rails.logger.debug "DeckBuilder raw response (first 500): #{text[0, 500]}"
       parse_deck_response(text, candidate_cards)
     end
 
@@ -65,7 +67,8 @@ module Ai
     end
 
     def parse_deck_response(text, candidates)
-      data = JSON.parse(text)
+      parsed = extract_json(text)
+      data = parsed.is_a?(Hash) ? parsed : {}
       id_map = candidates.each_with_index.to_h { |card, i| [i + 1, card] }
 
       commander_card = id_map[data["commander_id"]&.to_i]
@@ -75,6 +78,7 @@ module Ai
       valid_ids = selected_ids.select { |id| id_map.key?(id) }
       hallucination_count = selected_ids.size - valid_ids.size
 
+      Rails.logger.debug "DeckBuilder: commander_id=#{data["commander_id"]}, selected_ids count=#{selected_ids.size}, valid_ids count=#{valid_ids.size}"
       if hallucination_count > 0
         Rails.logger.warn "DeckBuilder: #{hallucination_count} hallucinated card IDs detected"
         MetricEvent.record(event_type: "hallucination_detected", metadata: { count: hallucination_count })
@@ -83,6 +87,21 @@ module Ai
       selected_cards = valid_ids.map { |id| id_map[id] }
       categories = (data["categories"] || {}).transform_values do |ids|
         Array(ids).select { |id| id_map.key?(id.to_i) }.map { |id| id_map[id.to_i]&.name }.compact
+      end
+
+      # Pad to 99 if Claude returned fewer valid cards (after hallucination filtering)
+      if selected_cards.size < 99
+        used_ids = Set.new(valid_ids)
+        used_ids << data["commander_id"]&.to_i
+        padding = candidates.reject { |c| used_ids.include?(id_map.key(c)) }
+          .first(99 - selected_cards.size)
+        if padding.any?
+          Rails.logger.info "DeckBuilder: padding #{padding.size} cards to reach 99"
+          padding_ids = padding.map { |c| id_map.key(c) }
+          valid_ids += padding_ids
+          selected_cards += padding
+          categories["utility"] = (categories["utility"] || []) + padding.map(&:name)
+        end
       end
 
       BuiltDeck.new(

@@ -1,10 +1,26 @@
+import { useState } from "react";
 import { AppShell } from "./components/layout/AppShell";
 import { ChatPanel } from "./components/chat/ChatPanel";
 import { DeckPanel } from "./components/deck/DeckPanel";
+import { ApiKeySetup } from "./components/common/ApiKeySetup";
 import { useSession } from "./hooks/useSession";
 import { Spinner } from "./components/common/Spinner";
+import { storage } from "./utils/localStorage";
 
 export default function App() {
+  const [apiKey, setApiKey] = useState<string | null>(() => storage.getApiKey());
+
+  const handleSaveKey = (key: string) => {
+    storage.setApiKey(key);
+    setApiKey(key);
+  };
+
+  const handleClearKey = () => {
+    storage.clearApiKey();
+    storage.clearSession();
+    setApiKey(null);
+  };
+
   const {
     sessionId,
     messages,
@@ -14,7 +30,12 @@ export default function App() {
     validation,
     sendMessage,
     newSession,
-  } = useSession();
+  } = useSession(apiKey);
+
+  // Show setup screen if no key saved
+  if (!apiKey) {
+    return <ApiKeySetup onSave={handleSaveKey} />;
+  }
 
   if (error && !sessionId) {
     return (
@@ -23,12 +44,20 @@ export default function App() {
         <p className="text-[#e94560] font-semibold">Failed to connect</p>
         <p className="text-[#8892a4] text-sm max-w-xs text-center">{error}</p>
         <p className="text-[#8892a4] text-xs">Make sure the Rails API is running on port 3000</p>
-        <button
-          onClick={() => window.location.reload()}
-          className="px-4 py-2 bg-[#e94560] text-white rounded-lg text-sm hover:bg-[#e94560]/80 transition-colors"
-        >
-          Retry
-        </button>
+        <div className="flex gap-3">
+          <button
+            onClick={() => window.location.reload()}
+            className="px-4 py-2 bg-[#e94560] text-white rounded-lg text-sm hover:bg-[#e94560]/80 transition-colors"
+          >
+            Retry
+          </button>
+          <button
+            onClick={handleClearKey}
+            className="px-4 py-2 bg-[#0f3460] text-[#8892a4] rounded-lg text-sm hover:text-[#e0e0e0] transition-colors"
+          >
+            Change API Key
+          </button>
+        </div>
       </div>
     );
   }
@@ -45,6 +74,7 @@ export default function App() {
   return (
     <AppShell
       hasDeck={!!currentDeck}
+      onClearKey={handleClearKey}
       chatPanel={
         <ChatPanel
           sessionId={sessionId}

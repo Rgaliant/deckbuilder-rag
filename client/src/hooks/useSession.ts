@@ -10,7 +10,7 @@ interface SessionState {
   error: string | null;
 }
 
-export function useSession() {
+export function useSession(apiKey: string | null) {
   const [state, setState] = useState<SessionState>({
     sessionId: null,
     messages: [],
@@ -53,11 +53,11 @@ export function useSession() {
   };
 
   useEffect(() => {
-    initSession();
-  }, []);
+    if (apiKey) initSession();
+  }, [apiKey]);
 
   const sendMessage = async (text: string) => {
-    if (!state.sessionId || state.isLoading) return;
+    if (!state.sessionId || state.isLoading || !apiKey) return;
 
     const optimistic: ChatMessage = {
       id: `temp-${Date.now()}`,
@@ -75,7 +75,7 @@ export function useSession() {
     }));
 
     try {
-      const res = await api.sendMessage(state.sessionId, text);
+      const res = await api.sendMessage(state.sessionId, text, apiKey);
 
       setState((s) => ({
         ...s,

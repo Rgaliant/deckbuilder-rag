@@ -15,11 +15,12 @@ export const api = {
     return apiFetch(`/api/v1/chat_sessions/${sessionId}/messages`);
   },
 
-  sendMessage(sessionId: string, message: string): Promise<MessageResponse> {
-    return apiFetch(`/api/v1/chat_sessions/${sessionId}/messages`, {
-      method: "POST",
-      body: JSON.stringify({ message }),
-    });
+  sendMessage(sessionId: string, message: string, apiKey: string): Promise<MessageResponse> {
+    return apiFetch(
+      `/api/v1/chat_sessions/${sessionId}/messages`,
+      { method: "POST", body: JSON.stringify({ message }) },
+      apiKey
+    );
   },
 
   generateDeck(

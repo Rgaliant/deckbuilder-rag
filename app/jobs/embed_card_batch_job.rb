@@ -12,17 +12,15 @@ class EmbedCardBatchJob < ApplicationJob
     embeddings = encoder.encode_batch(texts)
 
     now = Time.current
-    updates = cards.zip(embeddings).map do |card, embedding|
-      {
-        id: card.id,
-        embedding: "[#{embedding.join(',')}]",
-        indexed_at: now,
-        updated_at: now
-      }
-    end
 
-    # Batch update using upsert_all
-    Card.upsert_all(updates, update_only: [:embedding, :indexed_at, :updated_at])
+    Card.transaction do
+      cards.zip(embeddings).each do |card, embedding|
+        card.update_columns(
+          embedding: "[#{embedding.join(',')}]",
+          indexed_at: now
+        )
+      end
+    end
 
     MetricEvent.record(
       event_type: "embedding_batch",

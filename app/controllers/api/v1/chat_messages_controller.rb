@@ -2,6 +2,7 @@ module Api
   module V1
     class ChatMessagesController < ApplicationController
       before_action :find_session
+      before_action :require_api_key, only: [:create]
 
       def create
         message_text = params.require(:message)
@@ -12,7 +13,7 @@ module Api
         start_time = Process.clock_gettime(Process::CLOCK_MONOTONIC)
 
         # Run the prompt chain
-        result = Ai::PromptChain.call(@session, message_text)
+        result = Ai::PromptChain.call(@session, message_text, api_key: @api_key)
 
         latency_ms = ((Process.clock_gettime(Process::CLOCK_MONOTONIC) - start_time) * 1000).round
 
@@ -59,6 +60,13 @@ module Api
 
       def find_session
         @session = ChatSession.find(params[:chat_session_id])
+      end
+
+      def require_api_key
+        @api_key = request.headers["X-Api-Key"].presence
+        unless @api_key
+          render json: { error: "API key required. Provide your Anthropic API key via X-Api-Key header." }, status: :unauthorized
+        end
       end
 
       def build_response_text(result)

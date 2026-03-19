@@ -27,9 +27,10 @@ interface Props {
   category: string;
   cardNames: string[];
   allCards: CardMinimal[];
+  onSelectCard: (card: CardMinimal) => void;
 }
 
-export function CategoryGroup({ category, cardNames, allCards }: Props) {
+export function CategoryGroup({ category, cardNames, allCards, onSelectCard }: Props) {
   const label = CATEGORY_LABELS[category] ?? category.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
   const icon = CATEGORY_ICONS[category] ?? "✨";
 
@@ -56,7 +57,7 @@ export function CategoryGroup({ category, cardNames, allCards }: Props) {
       </summary>
       <div className="mt-0.5">
         {cards.map((card) => (
-          <CardRow key={card.id ?? card.name} card={card} />
+          <CardRow key={card.id ?? card.name} card={card} onSelect={onSelectCard} />
         ))}
       </div>
     </details>
