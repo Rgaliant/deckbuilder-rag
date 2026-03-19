@@ -10,7 +10,7 @@ gem "bootsnap", require: false
 
 # Redis
 gem "redis", "~> 5.0"
-gem "connection_pool", "~> 2.4"
+gem "connection_pool", "~> 3.0"
 
 # Background jobs
 gem "sidekiq", "~> 7.2"
