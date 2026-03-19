@@ -95,3 +95,25 @@ jobs:
             --no-allow-unauthenticated \
             --no-cpu-throttling \
             --quiet
+
+      # Build and deploy the React frontend to Firebase Hosting
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+
+      - name: Install frontend dependencies
+        run: npm ci
+        working-directory: client
+
+      - name: Build frontend
+        run: npm run build
+        working-directory: client
+        env:
+          VITE_API_URL: https://deckbuilder-api-cg7zrdefla-uc.a.run.app
+
+      - name: Deploy to Firebase Hosting
+        run: npx firebase-tools deploy --only hosting --token ${{ secrets.FIREBASE_TOKEN }} --non-interactive
+        working-directory: .
