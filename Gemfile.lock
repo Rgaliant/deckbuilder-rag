@@ -342,8 +342,8 @@ GEM
       rubocop-rails (>= 2.30)
     ruby-progressbar (1.13.0)
     securerandom (0.4.1)
-    shoulda-matchers (6.5.0)
-      activesupport (>= 5.2.0)
+    shoulda-matchers (7.0.1)
+      activesupport (>= 7.1)
     sidekiq (7.3.10)
       base64
       connection_pool (>= 2.3.0, < 3)
@@ -417,7 +417,7 @@ DEPENDENCIES
   rswag-specs (~> 2.13)
   rswag-ui (~> 2.13)
   rubocop-rails-omakase
-  shoulda-matchers (~> 6.2)
+  shoulda-matchers (~> 7.0)
   sidekiq (~> 7.2)
   sidekiq-cron (~> 1.12)
   tzinfo-data
