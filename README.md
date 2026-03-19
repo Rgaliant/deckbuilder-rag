@@ -24,7 +24,7 @@ This project is a portfolio demonstration of **LLM orchestration patterns in a r
 React + Vite (TypeScript)
         │
         ▼
-Rails 7.2 API (JSON)
+Rails 8.0 API (JSON)
         │
    ┌────┴────────────────────────────────┐
    │           Prompt Chain              │
@@ -45,7 +45,7 @@ Rails 7.2 API (JSON)
    └─────────────────────────────────────┘
         │
    PostgreSQL 16 + pgvector              ← IVFFlat index, cosine distance
-   Redis + Sidekiq                       ← job queue + cron
+   Solid Queue (via PostgreSQL)          ← job queue + recurring tasks, no Redis
 ```
 
 ---
@@ -136,7 +136,7 @@ Validation errors block the response; warnings are passed downstream to the expl
 
 ### 6. Async Data Ingestion Pipeline
 
-**What it is:** Loading Scryfall's ~300 MB bulk card JSON, transforming and persisting ~27,000 card records, and generating sentence embeddings for each card is a multi-stage Sidekiq pipeline: `IngestBulkCardsJob` → `ProcessCardBatchJob` → `EmbedCardBatchJob`. Batches are processed in parallel; the pipeline is resumable (already-embedded cards are skipped). A `MetricsFlushJob` runs on a cron schedule to aggregate raw metric events.
+**What it is:** Loading Scryfall's ~300 MB bulk card JSON, transforming and persisting ~27,000 card records, and generating sentence embeddings for each card is a multi-stage Solid Queue pipeline: `IngestBulkCardsJob` → `ProcessCardBatchJob` → `EmbedCardBatchJob`. Batches are processed in parallel; the pipeline is resumable (already-embedded cards are skipped). A `MetricsFlushJob` runs on a recurring schedule (via `config/recurring.yml`) to aggregate raw metric events. All job state lives in PostgreSQL — no Redis required.
 
 **Why it matters in production:** Any AI product that depends on a vector index needs a strategy for keeping that index fresh. Whether it's syncing product catalog updates, re-embedding documents after a model change, or ingesting new support articles — the ingestion pipeline is a first-class production concern. Key requirements are the same here as they are in real products: async (don't block web requests), resumable (don't re-embed 27,000 cards on failure), observable (know how far along ingestion is), and scalable (process in parallel batches).
 
@@ -172,13 +172,13 @@ Every LLM call and RAG retrieval writes a `MetricEvent` record with:
 
 | Layer | Technology |
 |---|---|
-| API | Ruby 3.3.0, Rails 7.2 (API mode) |
+| API | Ruby 3.3.0, Rails 8.0 (API mode) |
 | Frontend | React 18, TypeScript, Vite, Tailwind CSS |
 | Database | PostgreSQL 16 + pgvector extension |
 | Vector search | `neighbor` gem (pgvector), IVFFlat index, cosine similarity |
 | Embeddings | `informers` gem — `all-MiniLM-L6-v2` (local, no API call) |
 | LLM | Claude Sonnet 4.6 via Faraday (Anthropic Messages API) |
-| Background jobs | Sidekiq 7, sidekiq-cron, Redis 7 |
+| Background jobs | Solid Queue 1.3 (PostgreSQL-backed, no Redis) |
 | Resilience | `circuitbox` (circuit breakers), `faraday-retry`, `rack-attack` |
 | Serializers | Blueprinter |
 | API docs | rswag (OpenAPI / Swagger) |
@@ -202,7 +202,7 @@ Every LLM call and RAG retrieval writes a `MetricEvent` record with:
 | Circuit breakers | `Circuitbox` wrapping Anthropic API calls | Fails fast when the upstream LLM is degraded instead of exhausting the thread pool with queued timeouts |
 | Rate limiting | `Rack::Attack` | Protects the API from abuse without application-level logic |
 | Observability | `MetricEvent` — latency, tokens, cost, RAG score, hallucination count per request | Real cost and quality tracking; enables regression detection after prompt or model changes |
-| Background ingestion | Multi-stage Sidekiq pipeline for Scryfall bulk data | 300 MB / 27k cards must be processed async, in batches, and resumably |
+| Background ingestion | Multi-stage Solid Queue pipeline for Scryfall bulk data | 300 MB / 27k cards must be processed async, in batches, and resumably — all job state in PostgreSQL, no Redis |
 
 ---
 
@@ -212,9 +212,11 @@ Every LLM call and RAG retrieval writes a `MetricEvent` record with:
 
 - Ruby 3.3.0 (via rbenv or asdf)
 - Node.js 20+
-- Docker (for Postgres + Redis) **or** local installs of PostgreSQL 16 with pgvector and Redis 7
+- Docker (for Postgres) **or** a local install of PostgreSQL 16 with pgvector
 
 > **pgvector note:** If running Postgres locally without Docker, pgvector must be compiled from source for PostgreSQL 16 (Homebrew only ships pgvector for PG17/18 as of early 2026).
+
+> **No Redis required** — background jobs run via Solid Queue, which uses PostgreSQL as its queue store.
 
 ### Setup
 
@@ -242,8 +244,8 @@ bin/rails db:create db:migrate
 # 7. Start the Rails API
 bin/rails server
 
-# 8. Start Sidekiq (separate terminal)
-bundle exec sidekiq
+# 8. Start Solid Queue worker (separate terminal)
+bin/jobs
 
 # 9. Start the frontend (separate terminal)
 cd client && npm run dev
@@ -260,7 +262,7 @@ The RAG index needs Scryfall card data loaded and embedded before the chatbot ca
 bin/rails runner "IngestBulkCardsJob.perform_later"
 ```
 
-This runs as a multi-stage Sidekiq pipeline. Monitor progress via Sidekiq Web UI at `http://localhost:3000/sidekiq`.
+This runs as a multi-stage Solid Queue pipeline. Monitor job progress by querying `SolidQueue::Job` directly in the Rails console, or check the Rails logs.
 
 ---
 
