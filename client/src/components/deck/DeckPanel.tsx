@@ -53,10 +53,10 @@ export function DeckPanel({ deck }: Props) {
 
       {/* Card preview — shows selected card or falls back to commander */}
       {selectedCard ? (
-        <div className="relative flex gap-3 p-3 bg-[#0a1628] border-b border-[#0f3460]">
+        <div className="relative p-3 bg-[#0a1628] border-b border-[#0f3460]">
           <button
             onClick={() => setSelectedCard(null)}
-            className="absolute top-2 right-2 text-[#8892a4] hover:text-[#e0e0e0] text-xs leading-none"
+            className="absolute top-2 right-2 z-10 text-[#8892a4] hover:text-[#e0e0e0] text-sm leading-none bg-[#0a1628]/80 rounded-full w-6 h-6 flex items-center justify-center"
             title="Back to commander"
           >
             ✕
@@ -65,21 +65,47 @@ export function DeckPanel({ deck }: Props) {
             <img
               src={selectedCard.image_url}
               alt={selectedCard.name}
-              className="w-24 rounded-lg shadow-lg flex-shrink-0"
+              className="w-[21rem] max-w-full rounded-lg shadow-lg mb-2"
             />
           )}
-          <div className="flex flex-col justify-center gap-1 min-w-0">
-            <p className="text-[#e0e0e0] font-semibold text-sm leading-tight">{selectedCard.name}</p>
-            <p className="text-[#8892a4] text-xs">{selectedCard.type_line}</p>
-            <ManaCost cost={selectedCard.mana_cost} />
-            <span className={cn(
-              "text-[10px] capitalize",
-              selectedCard.rarity === "mythic" ? "text-orange-400" :
-              selectedCard.rarity === "rare" ? "text-yellow-400" :
-              selectedCard.rarity === "uncommon" ? "text-gray-300" : "text-gray-400"
-            )}>
-              {selectedCard.rarity}
-            </span>
+          <div className="flex items-start justify-between gap-3 pr-6">
+            <div className="space-y-1 min-w-0">
+              <p className="text-[#e0e0e0] font-bold text-sm leading-tight">{selectedCard.name}</p>
+              <p className="text-[#8892a4] text-xs">{selectedCard.type_line}</p>
+              <span className={cn(
+                "inline-block text-[10px] capitalize px-1.5 py-0.5 rounded border",
+                selectedCard.rarity === "mythic" ? "text-orange-400 border-orange-400/30 bg-orange-400/10" :
+                selectedCard.rarity === "rare" ? "text-yellow-400 border-yellow-400/30 bg-yellow-400/10" :
+                selectedCard.rarity === "uncommon" ? "text-gray-300 border-gray-300/30 bg-gray-300/10" :
+                "text-gray-400 border-gray-400/30 bg-gray-400/10"
+              )}>
+                {selectedCard.rarity}
+              </span>
+              {selectedCard.scryfall_uri && (
+                <a
+                  href={selectedCard.scryfall_uri}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="block text-[10px] text-[#8892a4] hover:text-[#c9a84c] underline underline-offset-2 transition-colors"
+                >
+                  View on Scryfall ↗
+                </a>
+              )}
+            </div>
+            <div className="flex flex-col items-end gap-2 flex-shrink-0">
+              {selectedCard.mana_cost && (
+                <div className="flex flex-col items-end gap-1">
+                  <p className="text-[10px] text-[#8892a4] uppercase tracking-wider">Cost</p>
+                  <ManaCost cost={selectedCard.mana_cost} size="lg" />
+                </div>
+              )}
+              {selectedCard.price_usd && (
+                <div className="flex flex-col items-end gap-0.5">
+                  <p className="text-[10px] text-[#8892a4] uppercase tracking-wider">Market</p>
+                  <p className="text-sm font-bold text-[#c9a84c]">${selectedCard.price_usd}</p>
+                </div>
+              )}
+            </div>
           </div>
         </div>
       ) : (
@@ -108,6 +134,26 @@ export function DeckPanel({ deck }: Props) {
       <div className="flex-1 overflow-y-auto">
         {activeTab === "cards" && (
           <div className="py-1">
+            {/* Commander entry — always at the top, click to restore preview */}
+            {deck.commander && (
+              <div
+                className={cn(
+                  "flex items-center gap-2 py-1.5 px-2 mx-1 mb-1 rounded cursor-pointer transition-colors border",
+                  selectedCard === null
+                    ? "border-[#c9a84c]/40 bg-[#c9a84c]/10"
+                    : "border-transparent hover:bg-[#0f3460]/50"
+                )}
+                onClick={() => setSelectedCard(null)}
+              >
+                <span className="text-sm">👑</span>
+                <span className="text-xs font-semibold text-[#c9a84c] uppercase tracking-wider flex-1 truncate">
+                  {deck.commander.name}
+                </span>
+                <span className="text-[10px] text-[#8892a4] bg-[#0f3460] px-1.5 py-0.5 rounded-full flex-shrink-0">
+                  Commander
+                </span>
+              </div>
+            )}
             {sortedCategories.map(([category, cardNames]) => (
               <CategoryGroup
                 key={category}

@@ -1,8 +1,20 @@
 import { parseMana, MANA_COLORS } from "../../utils/manaSymbols";
 
-export function ManaCost({ cost }: { cost: string | null }) {
+interface ManaCostProps {
+  cost: string | null;
+  size?: "sm" | "md" | "lg";
+}
+
+const SIZE_CLASSES = {
+  sm: "w-4 h-4 text-[10px]",
+  md: "w-6 h-6 text-xs",
+  lg: "w-8 h-8 text-sm",
+};
+
+export function ManaCost({ cost, size = "sm" }: ManaCostProps) {
   if (!cost) return null;
   const tokens = parseMana(cost);
+  const cls = SIZE_CLASSES[size];
 
   return (
     <span className="inline-flex items-center gap-0.5 flex-wrap">
@@ -11,7 +23,7 @@ export function ManaCost({ cost }: { cost: string | null }) {
           return (
             <span
               key={i}
-              className={`inline-flex items-center justify-center w-4 h-4 rounded-full text-[10px] font-bold ${MANA_COLORS[token.symbol] ?? "bg-gray-500 text-white"}`}
+              className={`inline-flex items-center justify-center rounded-full font-bold ${cls} ${MANA_COLORS[token.symbol] ?? "bg-gray-500 text-white"}`}
             >
               {token.symbol}
             </span>
@@ -21,7 +33,7 @@ export function ManaCost({ cost }: { cost: string | null }) {
           return (
             <span
               key={i}
-              className="inline-flex items-center justify-center w-4 h-4 rounded-full text-[10px] font-bold bg-gray-600 text-white"
+              className={`inline-flex items-center justify-center rounded-full font-bold bg-gray-600 text-white ${cls}`}
             >
               {token.value}
             </span>
@@ -29,13 +41,13 @@ export function ManaCost({ cost }: { cost: string | null }) {
         }
         if (token.type === "tap") {
           return (
-            <span key={i} className="inline-flex items-center justify-center w-4 h-4 rounded-full text-[10px] font-bold bg-amber-600 text-white">
+            <span key={i} className={`inline-flex items-center justify-center rounded-full font-bold bg-amber-600 text-white ${cls}`}>
               T
             </span>
           );
         }
         return (
-          <span key={i} className="inline-flex items-center justify-center w-4 h-4 rounded-full text-[10px] font-bold bg-purple-600 text-white">
+          <span key={i} className={`inline-flex items-center justify-center rounded-full font-bold bg-purple-600 text-white ${cls}`}>
             {token.symbol}
           </span>
         );

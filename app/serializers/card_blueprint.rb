@@ -17,5 +17,11 @@ class CardBlueprint < Blueprinter::Base
     field :image_url do |card|
       card.image_uris&.dig("normal")
     end
+    field :price_usd do |card|
+      card.prices&.dig("usd")
+    end
+    field :scryfall_uri do |card|
+      "https://scryfall.com/card/#{card.scryfall_id}"
+    end
   end
 end

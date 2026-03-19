@@ -23,6 +23,8 @@ export interface CardMinimal {
   color_identity: string[];
   rarity: string;
   image_url: string | null;
+  price_usd: string | null;
+  scryfall_uri: string | null;
 }
 
 export interface DeckExplanation {
