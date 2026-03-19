@@ -36,7 +36,7 @@ gem "blueprinter", "~> 1.0"
 gem "neighbor", "~> 0.4"
 
 # CORS
-gem "rack-cors", "~> 2.0"
+gem "rack-cors", "~> 3.0"
 
 # API docs
 gem "rswag-api", "~> 2.13"
