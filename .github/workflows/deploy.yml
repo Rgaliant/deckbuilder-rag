@@ -55,6 +55,7 @@ jobs:
             --image ${{ env.IMAGE }}:${{ github.sha }} \
             --region ${{ env.REGION }} \
             --platform managed \
+            --service-account ${{ secrets.GCP_SERVICE_ACCOUNT }} \
             --add-cloudsql-instances ${{ secrets.GCP_CLOUD_SQL_CONNECTION }} \
             --set-secrets DATABASE_URL=DATABASE_URL:latest \
             --set-secrets RAILS_MASTER_KEY=RAILS_MASTER_KEY:latest \
@@ -78,6 +79,7 @@ jobs:
             --image ${{ env.IMAGE }}:${{ github.sha }} \
             --region ${{ env.REGION }} \
             --platform managed \
+            --service-account ${{ secrets.GCP_SERVICE_ACCOUNT }} \
             --add-cloudsql-instances ${{ secrets.GCP_CLOUD_SQL_CONNECTION }} \
             --set-secrets DATABASE_URL=DATABASE_URL:latest \
             --set-secrets RAILS_MASTER_KEY=RAILS_MASTER_KEY:latest \
