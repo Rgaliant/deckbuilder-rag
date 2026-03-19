@@ -13,7 +13,7 @@ gem "redis", "~> 5.0"
 gem "connection_pool", "~> 2.4"
 
 # Background jobs
-gem "sidekiq", "~> 7.2"
+gem "sidekiq", "~> 8.0"
 gem "sidekiq-cron", "~> 1.12"
 
 # HTTP client
