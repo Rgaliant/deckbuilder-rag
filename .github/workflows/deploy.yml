@@ -112,7 +112,7 @@ jobs:
         run: npm run build
         working-directory: client
         env:
-          VITE_API_URL: https://deckbuilder-api-cg7zrdefla-uc.a.run.app
+          VITE_API_BASE_URL: https://deckbuilder-api-cg7zrdefla-uc.a.run.app
 
       - name: Deploy to Firebase Hosting
         run: npx firebase-tools deploy --only hosting --token ${{ secrets.FIREBASE_TOKEN }} --non-interactive
