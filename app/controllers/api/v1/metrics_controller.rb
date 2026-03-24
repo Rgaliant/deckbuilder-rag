@@ -30,7 +30,7 @@ module Api
               (events.where(event_type: "hallucination_detected").count.to_f / total_requests).round(4) : 0
           },
           jobs: {
-            deck_generation_queue_depth: Sidekiq::Queue.new("deck_generation").size
+            deck_generation_queue_depth: SolidQueue::Job.where(queue_name: "deck_generation", finished_at: nil).count
           },
           circuit_breakers: {
             claude_api: CIRCUIT_CLAUDE.open? ? "OPEN" : "CLOSED",

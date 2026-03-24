@@ -9,7 +9,7 @@ module Api
         checks = {
           database: check_database,
           redis: check_redis,
-          sidekiq: check_sidekiq,
+          solid_queue: check_solid_queue,
           circuit_breakers: circuit_breaker_status,
           last_ingest: last_ingest_info,
           latency_percentiles: Metrics::PercentileStore.percentiles
@@ -38,8 +38,11 @@ module Api
         { status: "error", error: e.message }
       end
 
-      def check_sidekiq
-        queues = Sidekiq::Queue.all.map { |q| { name: q.name, size: q.size } }
+      def check_solid_queue
+        queues = SolidQueue::Job.where(finished_at: nil)
+                                .group(:queue_name)
+                                .count
+                                .map { |name, size| { name: name, size: size } }
         { status: "ok", queues: queues }
       rescue => e
         { status: "error", error: e.message }

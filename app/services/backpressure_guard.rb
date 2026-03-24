@@ -9,7 +9,7 @@ class BackpressureGuard
     limit = QUEUE_LIMITS[queue_name.to_sym]
     return unless limit
 
-    current = Sidekiq::Queue.new(queue_name.to_s).size
+    current = SolidQueue::Job.where(queue_name: queue_name.to_s, finished_at: nil).count
     if current >= limit
       raise BackpressureError,
         "Queue '#{queue_name}' is at capacity (#{current}/#{limit}). Please try again later."
