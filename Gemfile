@@ -28,7 +28,7 @@ gem "informers", "~> 1.0"
 gem "blueprinter", "~> 1.0"
 
 # pgvector
-gem "neighbor", "~> 0.4"
+gem "neighbor", "~> 1.0"
 
 # CORS
 gem "rack-cors", "~> 3.0"
