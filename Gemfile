@@ -22,7 +22,7 @@ gem "rack-attack", "~> 6.7"
 gem "circuitbox", "~> 2.0"
 
 # ML embeddings
-gem "informers", "~> 1.0"
+gem "informers", "~> 1.3"
 
 # Serializers
 gem "blueprinter", "~> 1.0"
