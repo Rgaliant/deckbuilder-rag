@@ -43,7 +43,7 @@ group :development, :test do
   gem "rubocop-rails-omakase", require: false
   gem "rspec-rails", "~> 8.0"
   gem "factory_bot_rails", "~> 6.4"
-  gem "faker", "~> 3.2"
+  gem "faker", "~> 3.7"
   gem "vcr", "~> 6.2"
   gem "webmock", "~> 3.23"
   gem "rswag-specs", "~> 2.13"
