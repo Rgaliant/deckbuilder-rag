@@ -25,7 +25,7 @@ gem "circuitbox", "~> 2.0"
 gem "informers", "~> 1.0"
 
 # Serializers
-gem "blueprinter", "~> 1.0"
+gem "blueprinter", "~> 1.3"
 
 # pgvector
 gem "neighbor", "~> 0.4"
