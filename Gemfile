@@ -12,7 +12,7 @@ gem "bootsnap", require: false
 gem "solid_queue"
 
 # HTTP client
-gem "faraday", "~> 2.9"
+gem "faraday", "~> 2.14"
 gem "faraday-retry", "~> 2.2"
 
 # Rate limiting
